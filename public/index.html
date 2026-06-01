@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlashcardForge — Spaced Repetition Study App</title>
+  <meta name="description" content="A beautiful flashcard app with spaced repetition study mode. Create decks, add cards, and study smarter with SM-2 scheduling." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Background orbs -->
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">⚡</div>
+        <div class="logo-text">
+          <span class="logo-name">FlashcardForge</span>
+          <span class="logo-sub">Study Smarter</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-btn active" id="nav-home" onclick="showView('home')">
+        <span class="nav-icon">🏠</span>
+        <span>My Decks</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn-primary btn-full" id="new-deck-btn" onclick="openDeckModal()">
+        <span>+ New Deck</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main" id="main-content">
+
+    <!-- Home View -->
+    <div class="view active" id="view-home">
+      <div class="view-header">
+        <div>
+          <h1 class="view-title">My Decks</h1>
+          <p class="view-subtitle">Select a deck to study or manage your cards</p>
+        </div>
+        <div class="header-actions">
+          <div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="deck-search" placeholder="Search decks..." oninput="filterDecks()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-bar" id="global-stats">
+        <div class="stat-pill">
+          <span class="stat-value" id="gs-decks">0</span>
+          <span class="stat-label">Decks</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-value" id="gs-cards">0</span>
+          <span class="stat-label">Cards</span>
+        </div>
+        <div class="stat-pill due">
+          <span class="stat-value" id="gs-due">0</span>
+          <span class="stat-label">Due Today</span>
+        </div>
+      </div>
+
+      <div class="deck-grid" id="deck-grid">
+        <!-- Decks rendered here -->
+      </div>
+
+      <div class="empty-state" id="empty-decks" style="display:none">
+        <div class="empty-icon">📚</div>
+        <h2>No decks yet</h2>
+        <p>Create your first deck to start studying!</p>
+        <button class="btn-primary" onclick="openDeckModal()">Create a Deck</button>
+      </div>
+    </div>
+
+    <!-- Deck View -->
+    <div class="view" id="view-deck">
+      <div class="view-header">
+        <button class="btn-back" onclick="showView('home')">← Back</button>
+        <div class="deck-header-info">
+          <div class="deck-color-dot" id="deck-color-indicator"></div>
+          <div>
+            <h1 class="view-title" id="deck-title">Deck Name</h1>
+            <p class="view-subtitle" id="deck-desc">Description</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn-icon" id="study-btn" onclick="startStudy()" title="Study due cards">
+            🎓 Study
+          </button>
+          <button class="btn-icon" id="add-card-btn" onclick="openCardModal()" title="Add card">
+            + Card
+          </button>
+          <button class="btn-icon btn-muted" onclick="openEditDeckModal()" title="Edit deck">✏️</button>
+          <button class="btn-icon btn-danger" onclick="deleteDeck()" title="Delete deck">🗑️</button>
+        </div>
+      </div>
+
+      <!-- Deck stats -->
+      <div class="deck-stats" id="deck-stats-bar">
+        <div class="stat-card" id="stat-total">
+          <div class="stat-num">0</div>
+          <div class="stat-lbl">Total</div>
+        </div>
+        <div class="stat-card stat-due" id="stat-due">
+          <div class="stat-num">0</div>
+          <div class="stat-lbl">Due</div>
+        </div>
+        <div class="stat-card stat-new" id="stat-new">
+          <div class="stat-num">0</div>
+          <div class="stat-lbl">New</div>
+        </div>
+        <div class="stat-card stat-learning" id="stat-learning">
+          <div class="stat-num">0</div>
+          <div class="stat-lbl">Learning</div>
+        </div>
+        <div class="stat-card stat-mastered" id="stat-mastered">
+          <div class="stat-num">0</div>
+          <div class="stat-lbl">Mastered</div>
+        </div>
+        <div class="stat-card stat-reviews" id="stat-reviews">
+          <div class="stat-num">0</div>
+          <div class="stat-lbl">Today</div>
+        </div>
+      </div>
+
+      <div class="cards-list" id="cards-list">
+        <!-- Cards rendered here -->
+      </div>
+
+      <div class="empty-state" id="empty-cards" style="display:none">
+        <div class="empty-icon">🃏</div>
+        <h2>No cards yet</h2>
+        <p>Add your first card to start building this deck</p>
+        <button class="btn-primary" onclick="openCardModal()">Add a Card</button>
+      </div>
+    </div>
+
+    <!-- Study View -->
+    <div class="view" id="view-study">
+      <div class="view-header">
+        <button class="btn-back" onclick="exitStudy()">← Exit</button>
+        <h1 class="view-title" id="study-deck-title">Studying</h1>
+        <div class="study-progress-wrap">
+          <span id="study-progress-text">1 / 10</span>
+          <div class="study-progress-bar">
+            <div class="study-progress-fill" id="study-progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="study-arena">
+        <div class="flashcard-wrap" id="flashcard-wrap">
+          <div class="flashcard" id="flashcard" onclick="flipCard()">
+            <div class="flashcard-face flashcard-front" id="card-front-face">
+              <div class="card-label">Question</div>
+              <div class="card-content" id="card-front-content"></div>
+              <div class="flip-hint">Click to reveal answer ↓</div>
+            </div>
+            <div class="flashcard-face flashcard-back" id="card-back-face">
+              <div class="card-label">Answer</div>
+              <div class="card-content" id="card-back-content"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rating-panel" id="rating-panel" style="display:none">
+          <p class="rating-prompt">How well did you know this?</p>
+          <div class="rating-buttons">
+            <button class="rating-btn rating-again" onclick="submitRating(0)" id="btn-again">
+              <span class="rating-emoji">😰</span>
+              <span class="rating-label">Again</span>
+              <span class="rating-sub">Forgot it</span>
+            </button>
+            <button class="rating-btn rating-hard" onclick="submitRating(1)" id="btn-hard">
+              <span class="rating-emoji">🤔</span>
+              <span class="rating-label">Hard</span>
+              <span class="rating-sub">Struggled</span>
+            </button>
+            <button class="rating-btn rating-easy" onclick="submitRating(2)" id="btn-easy">
+              <span class="rating-emoji">😎</span>
+              <span class="rating-label">Easy</span>
+              <span class="rating-sub">Got it!</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="study-done" id="study-done" style="display:none">
+          <div class="done-icon">🎉</div>
+          <h2>Session Complete!</h2>
+          <p id="study-done-msg">You've reviewed all due cards for this deck.</p>
+          <div class="done-stats" id="done-stats"></div>
+          <button class="btn-primary" onclick="exitStudy()">Back to Deck</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ═══════ MODALS ═══════ -->
+
+  <!-- Deck Modal (Create/Edit) -->
+  <div class="modal-overlay" id="deck-modal-overlay" onclick="closeDeckModal(event)">
+    <div class="modal" id="deck-modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="deck-modal-title">New Deck</h2>
+        <button class="modal-close" onclick="closeDeckModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="deck-name-input">Deck Name *</label>
+          <input type="text" class="form-input" id="deck-name-input" placeholder="e.g. Spanish Vocabulary" maxlength="80" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="deck-desc-input">Description</label>
+          <textarea class="form-input" id="deck-desc-input" placeholder="What's this deck about?" rows="2" maxlength="200"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Deck Color</label>
+          <div class="color-picker" id="color-picker">
+            <div class="color-swatch selected" data-color="#6366f1" style="background:#6366f1" onclick="selectColor('#6366f1', this)"></div>
+            <div class="color-swatch" data-color="#ec4899" style="background:#ec4899" onclick="selectColor('#ec4899', this)"></div>
+            <div class="color-swatch" data-color="#f59e0b" style="background:#f59e0b" onclick="selectColor('#f59e0b', this)"></div>
+            <div class="color-swatch" data-color="#10b981" style="background:#10b981" onclick="selectColor('#10b981', this)"></div>
+            <div class="color-swatch" data-color="#3b82f6" style="background:#3b82f6" onclick="selectColor('#3b82f6', this)"></div>
+            <div class="color-swatch" data-color="#f43f5e" style="background:#f43f5e" onclick="selectColor('#f43f5e', this)"></div>
+            <div class="color-swatch" data-color="#8b5cf6" style="background:#8b5cf6" onclick="selectColor('#8b5cf6', this)"></div>
+            <div class="color-swatch" data-color="#14b8a6" style="background:#14b8a6" onclick="selectColor('#14b8a6', this)"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" onclick="closeDeckModal()">Cancel</button>
+        <button class="btn-primary" id="deck-modal-save" onclick="saveDeck()">Create Deck</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card Modal (Create/Edit) -->
+  <div class="modal-overlay" id="card-modal-overlay" onclick="closeCardModal(event)">
+    <div class="modal" id="card-modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="card-modal-title">New Card</h2>
+        <button class="modal-close" onclick="closeCardModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="card-front-input">Front (Question) *</label>
+          <textarea class="form-input" id="card-front-input" placeholder="What do you want to memorize?" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="card-back-input">Back (Answer) *</label>
+          <textarea class="form-input" id="card-back-input" placeholder="The answer or explanation..." rows="3"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" onclick="closeCardModal()">Cancel</button>
+        <button class="btn-primary" id="card-modal-save" onclick="saveCard()">Add Card</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
